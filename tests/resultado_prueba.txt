@@ -1,0 +1,182 @@
+OK   clave incorrecta -> 401
+OK   login admin
+OK   inicio admin
+OK   sin errores en inicio
+OK   post con csrf ok
+OK   csrf malo -> 400
+OK   mozo no entra a Perfiles
+OK   mozo ve elegir mesa
+OK   GET /inicio -> 200
+OK   sin errores en /inicio
+OK   GET /perfiles -> 200
+OK   sin errores en /perfiles
+OK   GET /perfiles?accion=nuevo -> 200
+OK   sin errores en /perfiles?accion=nuevo
+OK   GET /perfiles?accion=editar&id=2 -> 200
+OK   sin errores en /perfiles?accion=editar&id=2
+OK   GET /productos -> 200
+OK   sin errores en /productos
+OK   GET /productos?accion=nuevo -> 200
+OK   sin errores en /productos?accion=nuevo
+OK   GET /productos?accion=editar&id=1 -> 200
+OK   sin errores en /productos?accion=editar&id=1
+OK   GET /productos?accion=catnueva -> 200
+OK   sin errores en /productos?accion=catnueva
+OK   GET /productos?accion=cateditar&id=1 -> 200
+OK   sin errores en /productos?accion=cateditar&id=1
+OK   GET /mesas -> 200
+OK   sin errores en /mesas
+OK   GET /mesas?zona=Balc%C3%B3n -> 200
+OK   sin errores en /mesas?zona=Balc%C3%B3n
+OK   GET /mesas?accion=ver&id=7 -> 200
+OK   sin errores en /mesas?accion=ver&id=7
+OK   GET /mesas?accion=nueva -> 200
+OK   sin errores en /mesas?accion=nueva
+OK   GET /mesas?accion=editar&id=1 -> 200
+OK   sin errores en /mesas?accion=editar&id=1
+OK   GET /clientes -> 200
+OK   sin errores en /clientes
+OK   GET /clientes?accion=nuevo -> 200
+OK   sin errores en /clientes?accion=nuevo
+OK   GET /clientes?accion=editar&id=1 -> 200
+OK   sin errores en /clientes?accion=editar&id=1
+OK   GET /reservas -> 200
+OK   sin errores en /reservas
+OK   GET /reservas?accion=nueva -> 200
+OK   sin errores en /reservas?accion=nueva
+OK   GET /venta -> 200
+OK   sin errores en /venta
+OK   GET /venta?mesa=7 -> 200
+OK   sin errores en /venta?mesa=7
+OK   GET /comandas -> 200
+OK   sin errores en /comandas
+OK   GET /comandas?destino=bar -> 200
+OK   sin errores en /comandas?destino=bar
+OK   GET /pagos -> 200
+OK   sin errores en /pagos
+OK   GET /pagos?accion=historial -> 200
+OK   sin errores en /pagos?accion=historial
+OK   GET /cierre -> 200
+OK   sin errores en /cierre
+OK   GET /stock -> 200
+OK   sin errores en /stock
+OK   GET /stock?bajos=1 -> 200
+OK   sin errores en /stock?bajos=1
+OK   GET /stock?accion=nuevo -> 200
+OK   sin errores en /stock?accion=nuevo
+OK   GET /stock?accion=editar&id=1 -> 200
+OK   sin errores en /stock?accion=editar&id=1
+OK   GET /stock?accion=mover&id=1&tipo=salida -> 200
+OK   sin errores en /stock?accion=mover&id=1&tipo=salida
+OK   GET /stock?accion=historial -> 200
+OK   sin errores en /stock?accion=historial
+OK   GET /proveedores -> 200
+OK   sin errores en /proveedores
+OK   GET /proveedores?accion=nuevo -> 200
+OK   sin errores en /proveedores?accion=nuevo
+OK   GET /proveedores?accion=editar&id=1 -> 200
+OK   sin errores en /proveedores?accion=editar&id=1
+OK   GET /compras -> 200
+OK   sin errores en /compras
+OK   GET /compras?accion=nueva -> 200
+OK   sin errores en /compras?accion=nueva
+OK   GET /asistencia -> 200
+OK   sin errores en /asistencia
+OK   GET /reportes -> 200
+OK   sin errores en /reportes
+OK   GET /promociones -> 200
+OK   sin errores en /promociones
+OK   GET /promociones?accion=nueva -> 200
+OK   sin errores en /promociones?accion=nueva
+OK   GET /promociones?accion=editar&id=1 -> 200
+OK   sin errores en /promociones?accion=editar&id=1
+OK   GET /scrum -> 200
+OK   sin errores en /scrum
+OK   GET /respaldo -> 200
+OK   sin errores en /respaldo
+OK   GET /cuenta -> 200
+OK   sin errores en /cuenta
+OK   alerta de 3 insumos bajo mínimo (boceto)
+OK   crear perfil
+OK   validación perfil
+OK   editar perfil
+OK   usuario inactivo no entra
+OK   eliminar perfil
+OK   crear producto
+OK   producto repetido
+OK   precio inválido
+OK   crear categoría
+OK   marcar agotado
+OK   eliminar producto
+OK   crear cliente
+OK   validación cliente
+OK   crear reserva
+OK   choque de horario
+OK   capacidad de mesa
+OK   mesa con reserva de hoy queda reservada
+OK   reserva atendida lleva a Venta
+OK   crear mesa
+OK   mapa de salón muestra el croquis
+OK   las 17 mesas del croquis están ubicadas en el plano
+OK   mesas de barra (B1-B3) y balcón (A1-A2) con su etiqueta
+OK   la mesa nueva sin posición se avisa como sin ubicar
+OK   no repite etiqueta del croquis
+OK   posición fuera del plano rechazada
+OK   ubicar mesa nueva en el plano
+OK   la mesa A3 aparece en el croquis
+OK   eliminar mesa A3
+OK   mapa muestra link de reservas con QR
+OK   el link usa la IP de la red, no localhost: http://192.0.2.2:8085/qollana/ambiente
+OK   registro de venta permite elegir la mesa en el croquis
+OK   página pública /ambiente sin iniciar sesión
+OK   sin errores en ambiente
+OK   la página pública no muestra datos internos
+OK   página pública con logo y enlace de WhatsApp
+OK   mesa 1 reservada mañana figura no disponible
+OK   mesa sin reserva figura disponible
+OK   fecha pasada se corrige a hoy
+OK   fecha inválida no rompe la página
+OK   el mapa interno sigue exigiendo login
+OK   agregar productos
+OK   mesa pasa a ocupada
+OK   enviar a cocina/barra
+OK   aplicar promoción 10%
+OK   comandas muestran lo enviado
+OK   cocina solo ve cocina
+OK   productos avanzan hasta entregado
+OK   Pagos lista la cuenta de la mesa 7
+OK   pantalla de cobro
+OK   efectivo insuficiente
+OK   factura exige RUC
+OK   pago rechazado queda registrado
+OK   comprobante B001-00000001 emitido
+OK   sin errores en comprobante
+      total cobrado: 47.70
+OK   mesa 7 queda libre tras pagar
+OK   no se cobra dos veces
+OK   cierre (cajero)
+OK   cierre con diferencia exige observación
+OK   cierre de caja
+OK   admin aprueba el cierre
+OK   reportes con datos
+OK   sin errores en reportes
+OK   exportar CSV
+OK   crear insumo
+OK   salida mayor al stock
+OK   ingreso de stock (8 -> 18)
+OK   crear proveedor
+OK   validación RUC
+OK   registrar compra (total 165.00)
+OK   la compra sumó stock (4 -> 14)
+OK   compra sin líneas
+OK   marcar ingreso
+OK   no marca dos veces
+OK   marcar salida
+OK   admin ve asistencia del personal
+OK   daily scrum
+OK   crear promoción con enlace de WhatsApp
+OK   respaldo .sql descargable
+OK   cambiar contraseña
+OK   cerrar sesión
+
+FALLOS: 0

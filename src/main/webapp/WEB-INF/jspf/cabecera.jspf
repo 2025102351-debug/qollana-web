@@ -1,0 +1,42 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${empty ctx}"><c:set var="ctx" value="${pageContext.request.contextPath}" scope="request"/></c:if>
+<c:set var="rutaActual" value="${requestScope['javax.servlet.forward.servlet_path']}"/>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D2A2E">
+<title>${fn:escapeXml(titulo)} · Qollana Club</title>
+<link rel="stylesheet" href="${ctx}/css/app.css?v=3">
+<c:if test="${not empty refrescar}"><meta http-equiv="refresh" content="${refrescar}"></c:if>
+</head>
+<body class="${clase}">
+<c:if test="${not empty usuario}">
+<header class="cab">
+  <div class="telar" aria-hidden="true"></div>
+  <div class="cab-fila">
+    <a class="marca" href="${ctx}/inicio"><b>Qollana</b> Club<span>Tarma</span></a>
+    <div class="sesion">
+      <a class="quien" href="${ctx}/cuenta" title="Cambiar mi contraseña">${fn:escapeXml(usuario.nombres)}<small>${fn:escapeXml(usuario.rolNombre)}</small></a>
+      <form method="post" action="${ctx}/logout"><q:csrf/><button class="btn btn-claro" type="submit">Salir</button></form>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Módulos">
+  <a href="${ctx}/inicio" <c:if test="${rutaActual=='/inicio'}">aria-current="page"</c:if>>Inicio</a>
+  <c:forEach items="${menuPrincipal}" var="mi" varStatus="st">
+    <a class="${st.index ge 4 ? 'tab-extra' : ''}" href="${ctx}${mi.ruta}" <c:if test="${rutaActual==mi.ruta}">aria-current="page"</c:if>>${mi.corto}</a>
+  </c:forEach>
+  <details class="mas">
+    <summary>Más</summary>
+    <div class="mas-lista">
+      <c:forEach items="${menuPrincipal}" var="mi" varStatus="st"><c:if test="${st.index ge 4}"><a class="solo-cel" href="${ctx}${mi.ruta}">${mi.titulo}</a></c:if></c:forEach>
+      <c:forEach items="${menu}" var="mi"><c:if test="${not mi.principal}"><a href="${ctx}${mi.ruta}" <c:if test="${rutaActual==mi.ruta}">aria-current="page"</c:if>>${mi.titulo}</a></c:if></c:forEach>
+      <a href="${ctx}/cuenta">Mi contraseña</a>
+    </div>
+  </details>
+</nav>
+</c:if>
+<main class="pagina ${ancho}">
+<c:forEach items="${avisos}" var="av"><p class="aviso aviso-${av[0]}" role="${av[0]=='error' ? 'alert' : 'status'}">${fn:escapeXml(av[1])}</p></c:forEach>

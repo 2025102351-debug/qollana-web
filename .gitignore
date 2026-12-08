@@ -1,0 +1,10 @@
+# Archivos que no se suben a GitHub
+# Compilados de Maven (se generan solos con Clean and Build)
+target/
+# Configuración local de NetBeans
+nbproject/private/
+# Paquetes ZIP (se adjuntan en Releases)
+*.zip
+# Archivos del sistema
+.DS_Store
+Thumbs.db

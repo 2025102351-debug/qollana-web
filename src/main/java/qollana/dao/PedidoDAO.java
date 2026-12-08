@@ -1,0 +1,123 @@
+package qollana.dao;
+
+import java.math.BigDecimal;
+import java.util.List;
+import qollana.model.Detalle;
+import qollana.model.Pedido;
+import qollana.util.AppException;
+import qollana.util.Jdbc;
+
+/** CUS-06 Registro de pedidos y CUS-08 Envío de pedidos. */
+public class PedidoDAO {
+    private static final String BASE =
+        "SELECT p.id,p.mesa_id,p.mozo_id,p.cliente_id,p.estado,p.creado_en,p.descuento_pct,p.promocion_id,"
+        + "COALESCE(m.etiqueta,m.numero) AS mesa_numero,m.zona,u.nombres AS mozo_nombre,c.nombre AS cliente_nombre,"
+        + "COALESCE(SUM(d.cantidad*d.precio_unit),0) AS subtotal,"
+        + "ROUND(COALESCE(SUM(d.cantidad*d.precio_unit),0)*p.descuento_pct/100,2) AS descuento,"
+        + "ROUND(COALESCE(SUM(d.cantidad*d.precio_unit),0)*(1-p.descuento_pct/100),2) AS total,"
+        + "COUNT(d.id) AS items,COALESCE(SUM(d.enviado_en IS NULL),0) AS pendientes "
+        + "FROM pedidos p JOIN mesas m ON m.id=p.mesa_id JOIN usuarios u ON u.id=p.mozo_id "
+        + "LEFT JOIN clientes c ON c.id=p.cliente_id LEFT JOIN pedido_detalle d ON d.pedido_id=p.id ";
+    private static final String GRUPO = " GROUP BY p.id,m.numero,m.etiqueta,m.zona,u.nombres,c.nombre ";
+
+    public Pedido porId(int id) { return Jdbc.uno(Pedido.class, BASE + "WHERE p.id=?" + GRUPO, id); }
+
+    public Pedido abiertoDeMesa(int mesaId) {
+        return Jdbc.uno(Pedido.class, BASE + "WHERE p.estado='abierto' AND p.mesa_id=?" + GRUPO, mesaId);
+    }
+
+    /** Pedidos abiertos con productos, para cobrar en Pagos. */
+    public List<Pedido> abiertos() {
+        return Jdbc.lista(Pedido.class, BASE + "WHERE p.estado='abierto'" + GRUPO + "HAVING COUNT(d.id)>0 ORDER BY m.numero");
+    }
+
+    public List<Detalle> detalles(int pedidoId) {
+        return Jdbc.lista(Detalle.class,
+            "SELECT d.id,d.pedido_id,d.producto_id,d.cantidad,d.precio_unit,d.nota,d.estado,d.enviado_en,d.incidencia,"
+            + "pr.nombre AS producto_nombre,c.destino,d.cantidad*d.precio_unit AS importe "
+            + "FROM pedido_detalle d JOIN productos pr ON pr.id=d.producto_id JOIN categorias c ON c.id=pr.categoria_id "
+            + "WHERE d.pedido_id=? ORDER BY d.id", pedidoId);
+    }
+
+    /** Abre el pedido de una mesa (si ya hay uno abierto, lo devuelve). La mesa queda ocupada. */
+    public int abrir(int mesaId, int mozoId, Integer clienteId) {
+        return Jdbc.transaccion(() -> {
+            Pedido ya = abiertoDeMesa(mesaId);
+            if (ya != null) return ya.getId();
+            int id = Jdbc.inserta("INSERT INTO pedidos (mesa_id,mozo_id,cliente_id) VALUES (?,?,?)", mesaId, mozoId, clienteId);
+            Jdbc.actualiza("UPDATE mesas SET estado='ocupada' WHERE id=?", mesaId);
+            return id;
+        });
+    }
+
+    private void exigirAbierto(int pedidoId) {
+        Object e = Jdbc.escalar("SELECT estado FROM pedidos WHERE id=?", pedidoId);
+        if (!"abierto".equals(e)) throw new AppException("Ese pedido ya no está abierto.");
+    }
+
+    public void agregar(int pedidoId, int productoId, int cantidad, String nota) {
+        if (cantidad <= 0 || cantidad > 50) throw new AppException("La cantidad debe estar entre 1 y 50.");
+        exigirAbierto(pedidoId);
+        ProductoDAO pd = new ProductoDAO();
+        var p = pd.porId(productoId);
+        if (p == null || !p.isActivo()) throw new AppException("Ese producto no está en la carta.");
+        if (!p.isDisponible()) throw new AppException(p.getNombre() + " está agotado.");
+        String n = nota == null || nota.isBlank() ? null : nota.trim();
+        Jdbc.transaccion(() -> {
+            Integer existente = (Integer) Jdbc.escalar(
+                "SELECT id FROM pedido_detalle WHERE pedido_id=? AND producto_id=? AND enviado_en IS NULL AND COALESCE(nota,'')=COALESCE(?,'') LIMIT 1",
+                pedidoId, productoId, n);
+            if (existente != null) Jdbc.actualiza("UPDATE pedido_detalle SET cantidad=cantidad+? WHERE id=?", cantidad, existente);
+            else Jdbc.inserta("INSERT INTO pedido_detalle (pedido_id,producto_id,cantidad,precio_unit,nota) VALUES (?,?,?,?,?)",
+                    pedidoId, productoId, cantidad, p.getPrecio(), n);
+            return null;
+        });
+    }
+
+    /** Suma o resta cantidad a un producto aún no enviado. */
+    public void cambiarCantidad(int detalleId, int delta) {
+        int filas = Jdbc.actualiza("UPDATE pedido_detalle SET cantidad=cantidad+? WHERE id=? AND enviado_en IS NULL AND cantidad+?>0",
+                delta, detalleId, delta);
+        if (filas == 0) quitar(detalleId);
+    }
+
+    public void quitar(int detalleId) {
+        int filas = Jdbc.actualiza("DELETE FROM pedido_detalle WHERE id=? AND enviado_en IS NULL", detalleId);
+        if (filas == 0) throw new AppException("Ese producto ya fue enviado a cocina/bar; no se puede quitar desde aquí.");
+    }
+
+    /** CUS-08: envía a cocina/bar todo lo que aún no se envió. */
+    public int enviar(int pedidoId) {
+        exigirAbierto(pedidoId);
+        int n = Jdbc.actualiza("UPDATE pedido_detalle SET enviado_en=NOW() WHERE pedido_id=? AND enviado_en IS NULL", pedidoId);
+        if (n == 0) throw new AppException("No hay productos nuevos para enviar.");
+        return n;
+    }
+
+    public void asignarCliente(int pedidoId, Integer clienteId) {
+        exigirAbierto(pedidoId);
+        Jdbc.actualiza("UPDATE pedidos SET cliente_id=? WHERE id=?", clienteId, pedidoId);
+    }
+
+    public void aplicarPromocion(int pedidoId, int promocionId) {
+        exigirAbierto(pedidoId);
+        if (promocionId == 0) {
+            Jdbc.actualiza("UPDATE pedidos SET promocion_id=NULL,descuento_pct=0 WHERE id=?", pedidoId);
+            return;
+        }
+        BigDecimal pct = (BigDecimal) Jdbc.escalar(
+            "SELECT descuento_pct FROM promociones WHERE id=? AND activo=1 AND CURDATE() BETWEEN desde AND hasta", promocionId);
+        if (pct == null) throw new AppException("Esa promoción no está vigente.");
+        Jdbc.actualiza("UPDATE pedidos SET promocion_id=?,descuento_pct=? WHERE id=?", promocionId, pct, pedidoId);
+    }
+
+    public void anular(int pedidoId) {
+        Jdbc.transaccion(() -> {
+            exigirAbierto(pedidoId);
+            Pedido p = porId(pedidoId);
+            Jdbc.actualiza("UPDATE pedidos SET estado='anulado' WHERE id=?", pedidoId);
+            new MesaDAO().recalcular(p.getMesaId());
+            return null;
+        });
+    }
+}
