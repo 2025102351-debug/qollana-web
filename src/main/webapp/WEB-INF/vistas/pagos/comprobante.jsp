@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/pagos/comprobante.jsp
+  Controlador: PagosServlet
+  CUS-11: comprobante emitido listo para imprimir (serie, número, detalle, subtotal, IGV 18 % y total).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="${c.codigo}"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra no-imprimir"><h1>Comprobante emitido</h1><div class="acciones"><button class="btn btn-fuerte" type="button" data-imprimir>Imprimir</button><a class="btn" href="${ctx}/pagos">Seguir cobrando</a></div></div>

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Descriptor de la aplicación web Qollana Club.
+  - Sesión de 600 minutos con cookie solo HTTP (no accesible desde JavaScript).
+  - Páginas de error propias para 404 y 500.
+  - Todas las JSP en UTF-8 e incluyen prelude.jspf (librerías JSTL y etiquetas q:).
+  Los servlets y el filtro se registran con anotaciones (@WebServlet, @WebFilter, @WebListener).
+-->
 <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="4.0">
   <display-name>Qollana Club</display-name>
   <session-config>

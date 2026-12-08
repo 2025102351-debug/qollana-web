@@ -1,15 +1,21 @@
+<%--
+  Vista: vistas/ambiente.jsp
+  Controlador: AmbienteServlet
+  Página pública para clientes (sin login): croquis del local con fondo negro y bordes dorados, disponibilidad de mesas por fecha y botón para reservar por WhatsApp.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1c0f2c">
+<meta name="theme-color" content="#0b0b0b">
 <title>Qollana Club · Nuestro ambiente y reservas</title>
 <meta name="description" content="Conoce el ambiente de Qollana Club (Tarma), mira las mesas disponibles y reserva por WhatsApp.">
 <meta property="og:title" content="Qollana Club · Reserva tu mesa">
 <meta property="og:description" content="Mira nuestro ambiente y elige tu mesa.">
 <meta property="og:image" content="${ctx}/img/logo.jpg">
-<link rel="stylesheet" href="${ctx}/css/app.css?v=3">
+<link rel="stylesheet" href="${ctx}/css/app.css?v=4">
 </head>
 <body class="pub">
 <main class="pub-cont">

@@ -11,11 +11,30 @@ import qollana.dao.AsistenciaDAO;
 import qollana.dao.UsuarioDAO;
 import qollana.util.AppException;
 
-/** CUS-19 Control de asistencia: cada trabajador marca ingreso y salida; el administrador ve todo. */
+/**
+ * CUS-19 Control de asistencia: cada trabajador marca ingreso y salida; el administrador ve todo.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/asistencia")
 public class AsistenciaServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public AsistenciaServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final AsistenciaDAO dao = new AsistenciaDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         int yo = usuario(req).getId();
@@ -35,6 +54,15 @@ public class AsistenciaServlet extends BaseServlet {
         ver(req, res, "asistencia/panel");
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         try {

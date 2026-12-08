@@ -1,24 +1,16 @@
-<c:set var="titulo" value="Mapa de salón"/>
+<%--
+  Vista: vistas/mesas/mapa.jsp
+  Controlador: MesasServlet
+  Mapa de salón en vivo: link para reservas con QR y WhatsApp, plano SVG del croquis y tarjetas de mesas por zona.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
+<c:set var="vivo" value="1"/><c:set var="titulo" value="Mapa de salón"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Mapa de salón</h1>
   <c:if test="${permisos.contains('PERFILES')}"><div class="acciones"><a class="btn" href="${ctx}/mesas?accion=nueva">Nueva mesa</a></div></c:if></div>
-<section class="link-reservas" aria-label="Link para reservas">
-  <div class="link-info">
-    <h2>Link para reservas de clientes</h2>
-    <p class="suave">Envíalo a quien quiera reservar: verá el ambiente y las mesas libres.</p>
-    <input class="link-url" id="linkReservas" value="${fn:escapeXml(linkReservas)}" readonly aria-label="Link para reservas" onclick="this.select()">
-    <div class="link-botones">
-      <button class="btn btn-fuerte" type="button" data-copiar-link="${fn:escapeXml(linkReservas)}">Copiar link</button>
-      <a class="btn btn-wsp" href="#" data-wsp-link="${fn:escapeXml(linkReservas)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
-      <a class="btn" href="${fn:escapeXml(linkReservas)}" target="_blank" rel="noopener">Abrir página</a>
-    </div>
-    <c:choose>
-      <c:when test="${linkSoloPc}"><p class="link-aviso">No se encontró una red Wi-Fi: este link solo abre en esta PC. Conéctala a una red y recarga la página.</p></c:when>
-      <c:otherwise><p class="suave link-nota">Funciona en celulares conectados a la misma red Wi-Fi que esta PC. Para que funcione desde cualquier lugar, la app debe publicarse en internet.</p></c:otherwise>
-    </c:choose>
-  </div>
-  <figure class="link-qr"><div id="qrReservas" data-qr="${fn:escapeXml(linkReservas)}"></div><figcaption>Escanéalo con la cámara del celular</figcaption></figure>
-</section>
+<c:if test="${permisos.contains('RESERVAS')}"><c:set var="lbTitulo" value="Link para reservas de clientes"/><c:set var="lbTexto" value="Envíalo a quien quiera reservar: verá el ambiente y las mesas libres."/>
+<c:set var="lbLink" value="${linkReservas}"/><c:set var="lbId" value="linkReservas"/><c:set var="lbMensaje" value="¡Hola! Mira el ambiente de Qollana Club y reserva tu mesa aquí:"/>
+<%@ include file="/WEB-INF/jspf/link.jspf" %></c:if>
 <p class="sub">Plano real del local según el croquis. Toca una mesa para ver su pedido o reservarla.</p>
 <div class="plano-grid">
   <div class="plano-caja">${plano}
@@ -42,5 +34,5 @@
     </div></section></c:if></c:forEach>
   </div>
 </div>
-<script src="${ctx}/js/qrcode.js?v=3"></script>
+<script src="${ctx}/js/qrcode.js?v=4"></script>
 <%@ include file="/WEB-INF/jspf/pie.jspf" %>

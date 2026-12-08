@@ -1,4 +1,10 @@
-<c:set var="titulo" value="Registro de venta"/>
+<%--
+  Vista: vistas/venta/elegir.jsp
+  Controlador: VentaServlet
+  CUS-06: elegir mesa en el croquis o en la lista para tomar o continuar un pedido. Se actualiza en vivo.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
+<c:set var="vivo" value="1"/><c:set var="titulo" value="Registro de venta"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Registro de venta</h1>
 <p class="sub">Elige la mesa en el plano o en la lista para tomar o continuar un pedido.</p>

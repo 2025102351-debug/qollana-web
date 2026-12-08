@@ -1,3 +1,9 @@
+<%--
+  Vista: jspf/cabecera.jspf
+  Controlador: todas las vistas
+  Cabecera común: <head>, estilos, barra superior, menú de pestañas (PC) e inferior (celular), avisos y datos para el tiempo real (data-v, data-vivo, data-rol).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <%@ page pageEncoding="UTF-8" %>
 <c:if test="${empty ctx}"><c:set var="ctx" value="${pageContext.request.contextPath}" scope="request"/></c:if>
 <c:set var="rutaActual" value="${requestScope['javax.servlet.forward.servlet_path']}"/>
@@ -8,10 +14,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1D2A2E">
 <title>${fn:escapeXml(titulo)} · Qollana Club</title>
-<link rel="stylesheet" href="${ctx}/css/app.css?v=3">
+<link rel="stylesheet" href="${ctx}/css/app.css?v=6">
 <c:if test="${not empty refrescar}"><meta http-equiv="refresh" content="${refrescar}"></c:if>
 </head>
-<body class="${clase}">
+<body class="${clase}" data-ctx="${ctx}"<c:if test="${not empty usuario}"> data-sesion="1" data-v="${versionCambios}" data-rol="${fn:escapeXml(usuario.rolNombre)}"</c:if><c:if test="${not empty vivo}"> data-vivo="1"</c:if>>
 <c:if test="${not empty usuario}">
 <header class="cab">
   <div class="telar" aria-hidden="true"></div>

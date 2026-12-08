@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/pagos/historial.jsp
+  Controlador: PagosServlet
+  CUS-11: historial de comprobantes con buscador.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Comprobantes emitidos"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Comprobantes emitidos</h1><a class="btn" href="${ctx}/pagos">Volver a pagos</a></div>

@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/clientes/form.jsp
+  Controlador: ClientesServlet
+  CUS-05: formulario de cliente (DNI o RUC, nombre, teléfono y correo).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Cliente"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${c.id == 0 ? 'Nuevo cliente' : 'Editar cliente'}</h1>

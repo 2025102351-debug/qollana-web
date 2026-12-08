@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/login.jsp
+  Controlador: LoginServlet
+  Formulario de inicio de sesión (usuario y contraseña).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Ingresar"/><c:set var="clase" value="es-login"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <section class="login">

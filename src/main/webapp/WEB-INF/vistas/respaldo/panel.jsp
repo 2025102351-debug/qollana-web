@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/respaldo/panel.jsp
+  Controlador: RespaldoServlet
+  CUS-20: panel de respaldo con número de tablas y registros y botón para descargar el .sql.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Respaldo de datos"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Respaldo de datos</h1>

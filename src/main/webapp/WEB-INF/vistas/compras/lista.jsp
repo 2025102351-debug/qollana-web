@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/compras/lista.jsp
+  Controlador: ComprasServlet
+  CUS-17: lista de compras registradas.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Compras"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Compras</h1><a class="btn btn-fuerte" href="${ctx}/compras?accion=nueva">Registrar compra</a></div>

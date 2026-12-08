@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/perfiles/form.jsp
+  Controlador: PerfilesServlet
+  CUS-18: formulario de usuario: datos, rol, contraseña, activo y módulos (indica los módulos restringidos por rol).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="${u.id == 0 ? 'Nuevo perfil' : 'Editar perfil'}"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${titulo}</h1>
@@ -18,7 +24,7 @@
     <label>Estado<select name="activo"><option value="1" ${u.activo ? 'selected' : ''}>Activo</option><option value="0" ${u.activo ? '' : 'selected'}>Inactivo</option></select></label>
   </div>
   <fieldset><legend>Módulos habilitados</legend><div class="checks">
-    <c:forEach items="${modulos}" var="m"><label class="check"><input type="checkbox" name="modulos" value="${m.id}" ${modulosSel.contains(m.id) ? 'checked' : ''}><span>${m.nombre}</span></label></c:forEach>
+    <c:forEach items="${modulos}" var="m"><label class="check"><input type="checkbox" name="modulos" value="${m.id}" ${modulosSel.contains(m.id) ? 'checked' : ''}><span>${m.nombre}<c:if test="${not empty soloRoles[m.clave]}"> <small class="suave">(solo ${soloRoles[m.clave]})</small></c:if></span></label></c:forEach>
   </div></fieldset>
   <div class="acciones-form"><a class="btn" href="${ctx}/perfiles">Cancelar</a><button class="btn btn-fuerte" type="submit">Guardar perfil</button></div>
 </form>

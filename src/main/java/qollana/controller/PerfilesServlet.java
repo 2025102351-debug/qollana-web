@@ -11,13 +11,35 @@ import qollana.dao.CatalogoDAO;
 import qollana.dao.UsuarioDAO;
 import qollana.model.Usuario;
 import qollana.util.AppException;
+import qollana.util.Modulos;
+import qollana.util.Red;
 
-/** CUS-18 Registro de trabajadores (Perfiles): crear, listar, editar, activar/desactivar y eliminar. */
+/**
+ * CUS-18 Registro de trabajadores (Perfiles): crear, listar, editar, activar/desactivar y eliminar.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/perfiles")
 public class PerfilesServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public PerfilesServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final UsuarioDAO dao = new UsuarioDAO();
+    /** Roles, módulos y categorías. */
     private final CatalogoDAO catalogo = new CatalogoDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -35,18 +57,42 @@ public class PerfilesServlet extends BaseServlet {
             req.setAttribute("usuarios", dao.listar(s(req, "q")));
             req.setAttribute("q", s(req, "q"));
             req.setAttribute("totalModulos", catalogo.modulos().size());
+            req.setAttribute("linkPersonal", Red.linkPersonal(req));
+            req.setAttribute("linkSoloPc", Red.soloEstaPc(Red.linkPersonal(req)));
             ver(req, res, "perfiles/lista");
         }
     }
 
+    /**
+     * Muestra el formulario de perfil con los roles, los módulos y los módulos restringidos por rol.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @param u usuario
+     * @param sel ids de los módulos elegidos
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     private void formulario(HttpServletRequest req, HttpServletResponse res, Usuario u, Set<Integer> sel) throws ServletException, IOException {
         req.setAttribute("u", u);
         req.setAttribute("modulosSel", sel);
         req.setAttribute("roles", catalogo.roles());
         req.setAttribute("modulos", catalogo.modulos());
+        java.util.Map<String, String> soloRoles = new java.util.HashMap<>();
+        for (var m : catalogo.modulos()) if (!Modulos.rolesPermitidos(m.getClave()).isEmpty()) soloRoles.put(m.getClave(), Modulos.rolesPermitidos(m.getClave()));
+        req.setAttribute("soloRoles", soloRoles);
         ver(req, res, "perfiles/form");
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -73,6 +119,7 @@ public class PerfilesServlet extends BaseServlet {
             try { sel.add(Integer.parseInt(m)); } catch (NumberFormatException e) { /* se ignora */ }
         try {
             validar(u, clave);
+            validarModulos(u.getRolId(), sel);
             if (u.getId() == usuario(req).getId()) {
                 if (!u.isActivo()) throw new AppException("No puedes desactivar tu propio usuario.");
                 int idPerfiles = catalogo.modulos().stream().filter(m -> m.getClave().equals("PERFILES")).findFirst().get().getId();
@@ -87,6 +134,25 @@ public class PerfilesServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Reservas y Cierre de caja solo se pueden dar a ciertos roles (ver {@link Modulos#permitidoParaRol}).
+     *
+     * @param rolId id del rol
+     * @param sel ids de los módulos elegidos
+     */
+    private void validarModulos(int rolId, Set<Integer> sel) {
+        String rol = catalogo.roles().stream().filter(r -> r.getId() == rolId).map(r -> r.getNombre()).findFirst().orElse("");
+        for (var m : catalogo.modulos())
+            if (sel.contains(m.getId()) && !Modulos.permitidoParaRol(m.getClave(), rol))
+                throw new AppException("El módulo " + m.getNombre() + " solo se puede dar a: " + Modulos.rolesPermitidos(m.getClave()) + ".");
+    }
+
+    /**
+     * Valida los datos del perfil: nombre, usuario, DNI, teléfono, contraseña, rol y usuario repetido.
+     *
+     * @param u usuario
+     * @param clave clave
+     */
     private void validar(Usuario u, String clave) {
         if (u.getNombres().length() < 3) throw new AppException("Escribe el nombre completo (mínimo 3 letras).");
         if (!u.getUsuario().matches("[a-z0-9._]{3,30}")) throw new AppException("El usuario usa de 3 a 30 caracteres: minúsculas, números, punto o guion bajo.");

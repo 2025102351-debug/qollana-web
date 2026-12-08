@@ -12,11 +12,30 @@ import qollana.dao.PromocionDAO;
 import qollana.model.Promocion;
 import qollana.util.AppException;
 
-/** CUS-03 Publicidad y promociones: crear promociones y compartirlas en redes sociales. */
+/**
+ * CUS-03 Publicidad y promociones: crear promociones y compartirlas en redes sociales.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/promociones")
 public class PromocionesServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public PromocionesServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final PromocionDAO dao = new PromocionDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -36,6 +55,15 @@ public class PromocionesServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         if (accion(req).equals("eliminar")) {

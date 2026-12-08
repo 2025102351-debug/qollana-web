@@ -13,11 +13,30 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import qollana.dao.ReporteDAO;
 
-/** CUS-02 Análisis de ventas (Reportería). */
+/**
+ * CUS-02 Análisis de ventas (Reportería).
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/reportes")
 public class ReportesServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public ReportesServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final ReporteDAO dao = new ReporteDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         Date hasta = fecha(req, "hasta") == null ? hoy() : fecha(req, "hasta");

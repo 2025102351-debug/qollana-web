@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/mesas/form.jsp
+  Controlador: MesasServlet
+  Formulario de mesa (número, zona, capacidad) y su ubicación en el plano (etiqueta, X, Y, ancho, alto).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Mesa"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${m.id == 0 ? 'Nueva mesa' : 'Editar mesa'}</h1>

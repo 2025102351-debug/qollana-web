@@ -1,3 +1,9 @@
+<%--
+  Vista: jspf/prelude.jspf
+  Controlador: web.xml (include-prelude)
+  Se incluye automáticamente al inicio de cada JSP: declara las librerías JSTL (c, fmt, fn) y las etiquetas propias (q).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <%@ page pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>

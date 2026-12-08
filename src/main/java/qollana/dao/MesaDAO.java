@@ -5,8 +5,19 @@ import qollana.model.Mesa;
 import qollana.util.AppException;
 import qollana.util.Jdbc;
 
-/** Mapa de salón: mesas y su estado. */
+/**
+ * Mapa de salón: mesas y su estado.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 public class MesaDAO {
+    /** Crea el acceso a datos. */
+    public MesaDAO() {}
+
+    /** Consulta base (SELECT con sus uniones) que comparten los métodos de esta clase. */
     private static final String BASE =
         "SELECT m.id,m.numero,m.zona,m.capacidad,m.estado,m.etiqueta,m.pos_x,m.pos_y,m.ancho,m.alto,"
         + "(SELECT p.id FROM pedidos p WHERE p.mesa_id=m.id AND p.estado='abierto' LIMIT 1) AS pedido_id,"
@@ -18,10 +29,26 @@ public class MesaDAO {
         + "   AND r.estado IN ('pendiente','confirmada') ORDER BY r.hora LIMIT 1) AS reserva_cliente "
         + "FROM mesas m";
 
+    /**
+     * Mesas con su estado, el total de su pedido abierto y la reserva de hoy.
+     *
+     * @return la lista de mesas
+     */
     public List<Mesa> listar() { return Jdbc.lista(Mesa.class, BASE + " ORDER BY m.numero"); }
 
+    /**
+     * Busca una mesa por su id.
+     *
+     * @param id id del registro
+     * @return la mesa, o null si no existe
+     */
     public Mesa porId(int id) { return Jdbc.uno(Mesa.class, BASE + " WHERE m.id=?", id); }
 
+    /**
+     * Valida y guarda una mesa y su ubicación en el croquis.
+     *
+     * @param m mesa a guardar
+     */
     public void guardar(Mesa m) {
         if (m.getNumero() <= 0) throw new AppException("El número de mesa debe ser mayor que cero.");
         if (m.getCapacidad() <= 0 || m.getCapacidad() > 30) throw new AppException("La capacidad debe estar entre 1 y 30 personas.");
@@ -46,7 +73,14 @@ public class MesaDAO {
                 m.getNumero(), m.getZona(), m.getCapacidad(), m.getEtiqueta(), m.getPosX(), m.getPosY(), m.getAncho(), m.getAlto(), m.getId());
     }
 
-    /** Mesas para la página pública: una mesa no está disponible si ese día tiene reserva vigente, o si es hoy y no está libre. */
+    /**
+     * Mesas para la página pública: una mesa no está disponible si ese día tiene reserva vigente, o si es hoy
+     * y no está libre.
+     *
+     * @param fecha fecha
+     * @param esHoy true si la fecha es hoy
+     * @return la lista de mesas
+     */
     public List<Mesa> disponibilidad(java.sql.Date fecha, boolean esHoy) {
         List<Mesa> mesas = listar();
         for (Mesa m : mesas) {
@@ -58,6 +92,12 @@ public class MesaDAO {
         return mesas;
     }
 
+    /**
+     * Cambia el estado de una mesa sin pedido abierto (libre o reservada).
+     *
+     * @param id id del registro
+     * @param estado estado
+     */
     public void cambiarEstado(int id, String estado) {
         if (!List.of("libre", "ocupada", "reservada").contains(estado)) throw new AppException("Estado no válido.");
         if (!estado.equals("ocupada") && Jdbc.cuenta("SELECT COUNT(*) FROM pedidos WHERE mesa_id=? AND estado='abierto'", id) > 0)
@@ -65,13 +105,23 @@ public class MesaDAO {
         Jdbc.actualiza("UPDATE mesas SET estado=? WHERE id=?", estado, id);
     }
 
+    /**
+     * Elimina una mesa sin pedidos ni reservas.
+     *
+     * @param id id del registro
+     */
     public void eliminar(int id) {
         if (Jdbc.cuenta("SELECT COUNT(*) FROM pedidos WHERE mesa_id=?", id) > 0)
             throw new AppException("La mesa ya tiene pedidos registrados; no se puede eliminar.");
         Jdbc.actualiza("DELETE FROM mesas WHERE id=?", id);
     }
 
-    /** Deja la mesa en 'reservada' si hoy tiene una reserva vigente, o 'libre' si no. Solo si no tiene pedido abierto. */
+    /**
+     * Deja la mesa en 'reservada' si hoy tiene una reserva vigente, o 'libre' si no. Solo si no tiene pedido
+     * abierto.
+     *
+     * @param id id del registro
+     */
     public void recalcular(int id) {
         if (Jdbc.cuenta("SELECT COUNT(*) FROM pedidos WHERE mesa_id=? AND estado='abierto'", id) > 0) return;
         long reservas = Jdbc.cuenta("SELECT COUNT(*) FROM reservas WHERE mesa_id=? AND fecha=CURDATE() AND estado IN ('pendiente','confirmada')", id);

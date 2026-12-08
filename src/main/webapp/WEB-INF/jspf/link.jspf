@@ -1,0 +1,26 @@
+<%--
+  Vista: jspf/link.jspf
+  Controlador: mapa, reservas y perfiles
+  Recuadro para repartir un link: copiar, enviar por WhatsApp, abrir y código QR.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
+<%@ page pageEncoding="UTF-8" %>
+<%-- Recuadro reutilizable para repartir un link: copiar, WhatsApp, abrir y código QR.
+     Antes de incluirlo se definen: lbTitulo, lbTexto, lbLink, lbMensaje (texto de WhatsApp) y lbId (id único). --%>
+<section class="link-reservas" aria-label="${fn:escapeXml(lbTitulo)}">
+  <div class="link-info">
+    <h2>${fn:escapeXml(lbTitulo)}</h2>
+    <p class="suave">${fn:escapeXml(lbTexto)}</p>
+    <input class="link-url" id="${lbId}" value="${fn:escapeXml(lbLink)}" readonly aria-label="${fn:escapeXml(lbTitulo)}" onclick="this.select()">
+    <div class="link-botones">
+      <button class="btn btn-fuerte" type="button" data-copiar-link="${fn:escapeXml(lbLink)}" data-campo="${lbId}">Copiar link</button>
+      <a class="btn btn-wsp" href="#" data-wsp-link="${fn:escapeXml(lbLink)}" data-wsp-msg="${fn:escapeXml(lbMensaje)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+      <a class="btn" href="${fn:escapeXml(lbLink)}" target="_blank" rel="noopener">Abrir página</a>
+    </div>
+    <c:choose>
+      <c:when test="${linkSoloPc}"><p class="link-aviso">No se encontró una red Wi-Fi: este link solo abre en esta PC. Conéctala a una red y recarga la página.</p></c:when>
+      <c:otherwise><p class="suave link-nota">Funciona en celulares conectados a la misma red Wi-Fi que esta PC. Para que funcione desde cualquier lugar, la app debe publicarse en internet.</p></c:otherwise>
+    </c:choose>
+  </div>
+  <figure class="link-qr"><div data-qr="${fn:escapeXml(lbLink)}"></div><figcaption>Escanéalo con la cámara del celular</figcaption></figure>
+</section>

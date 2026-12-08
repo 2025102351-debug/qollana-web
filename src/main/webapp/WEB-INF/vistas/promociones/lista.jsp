@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/promociones/lista.jsp
+  Controlador: PromocionesServlet
+  CUS-03: promociones con vigencia y botones para compartir en WhatsApp y Facebook.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Promociones"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Promociones</h1><a class="btn btn-fuerte" href="${ctx}/promociones?accion=nueva">Nueva promoción</a></div>

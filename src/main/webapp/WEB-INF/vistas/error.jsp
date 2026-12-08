@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/error.jsp
+  Controlador: web.xml (404 y 500)
+  Página de error amigable para rutas inexistentes o fallas inesperadas.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <%@ page isErrorPage="true" %>
 <c:set var="titulo" value="Error"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>

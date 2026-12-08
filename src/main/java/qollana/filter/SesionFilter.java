@@ -16,15 +16,35 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import qollana.dao.UsuarioDAO;
 import qollana.model.Usuario;
+import qollana.util.Cambios;
 import qollana.util.Modulos;
 import qollana.util.Seguridad;
 
 /**
  * Se ejecuta antes de cada página: exige iniciar sesión, revisa que el usuario tenga el módulo
  * habilitado, protege los formularios (CSRF) y prepara los datos del menú.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
  */
 @WebFilter("/*")
 public class SesionFilter implements Filter {
+    /** Crea el componente; lo instancia el servidor Tomcat. */
+    public SesionFilter() {}
+
+    /**
+     * Revisa cada solicitud: deja pasar archivos y la página pública, exige sesión, valida el token CSRF,
+     * verifica el permiso del módulo según el usuario y su rol, prepara el menú y, después de cada
+     * formulario, registra el cambio para el tiempo real.
+     *
+     * @param rq solicitud
+     * @param rs resultado de la consulta
+     * @param chain cadena de filtros
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     * @throws ServletException si falla la vista
+     */
     @Override
     @SuppressWarnings("unchecked")
     public void doFilter(ServletRequest rq, ServletResponse rs, FilterChain chain) throws IOException, ServletException {
@@ -68,7 +88,8 @@ public class SesionFilter implements Filter {
             return;
         }
 
-        List<String> claves = u.getListaModulos();
+        final String rol = u.getRolNombre();
+        List<String> claves = u.getListaModulos().stream().filter(k -> Modulos.permitidoParaRol(k, rol)).collect(Collectors.toList());
         req.setAttribute("usuario", u);
         req.setAttribute("permisos", new HashSet<>(claves));
         List<Modulos.Info> menu = Modulos.de(claves);
@@ -79,7 +100,7 @@ public class SesionFilter implements Filter {
         if (publica) { res.sendRedirect(ctx + "/inicio"); return; }
 
         String modulo = Modulos.claveDeRuta(ruta);
-        if (modulo != null && !claves.contains(modulo)) {
+        if (modulo != null && (!claves.contains(modulo) || !Modulos.permitidoParaRol(modulo, u.getRolNombre()))) {
             List<String[]> avisos = (List<String[]>) ses.getAttribute("flash");
             if (avisos == null) avisos = new java.util.ArrayList<>();
             avisos.add(new String[]{"error", "No tienes permiso para entrar a ese módulo."});
@@ -88,6 +109,8 @@ public class SesionFilter implements Filter {
             return;
         }
         res.setHeader("Cache-Control", "no-store");
+        req.setAttribute("versionCambios", Cambios.actual());
         chain.doFilter(rq, rs);
+        if (req.getMethod().equals("POST")) Cambios.marcar();   // avisa a las pantallas abiertas que hubo un cambio
     }
 }

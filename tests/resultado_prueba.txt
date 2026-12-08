@@ -44,10 +44,6 @@ OK   GET /reservas -> 200
 OK   sin errores en /reservas
 OK   GET /reservas?accion=nueva -> 200
 OK   sin errores en /reservas?accion=nueva
-OK   GET /venta -> 200
-OK   sin errores en /venta
-OK   GET /venta?mesa=7 -> 200
-OK   sin errores en /venta?mesa=7
 OK   GET /comandas -> 200
 OK   sin errores en /comandas
 OK   GET /comandas?destino=bar -> 200
@@ -96,7 +92,7 @@ OK   GET /respaldo -> 200
 OK   sin errores en /respaldo
 OK   GET /cuenta -> 200
 OK   sin errores en /cuenta
-OK   alerta de 3 insumos bajo mínimo (boceto)
+OK   alerta de 4 insumos bajo mínimo (todas las áreas)
 OK   crear perfil
 OK   validación perfil
 OK   editar perfil
@@ -110,12 +106,24 @@ OK   marcar agotado
 OK   eliminar producto
 OK   crear cliente
 OK   validación cliente
+OK   un proveedor no se registra como cliente
+OK   la lista distingue personas y empresas
 OK   crear reserva
 OK   choque de horario
 OK   capacidad de mesa
 OK   mesa con reserva de hoy queda reservada
-OK   reserva atendida lleva a Venta
+OK   el admin marca que llegó; el pedido lo toma el mozo
+OK   el admin no toma pedidos de mesa
+OK   el admin reserva pero no toma pedidos
 OK   crear mesa
+OK   venta avisa la reserva de la mesa y ofrece atender
+OK   no se toma pedido en mesa reservada sin confirmar la llegada
+OK   el cliente llegó antes de su hora: se atiende igual
+OK   reserva atendida y mesa lista para el pedido
+OK   pedido tomado tras la llegada anticipada
+OK   reservas ofrece cambiar la hora
+OK   mover la hora de la reserva (llega tarde)
+OK   Reservas tiene el generador de link para clientes
 OK   mapa de salón muestra el croquis
 OK   las 17 mesas del croquis están ubicadas en el plano
 OK   mesas de barra (B1-B3) y balcón (A1-A2) con su etiqueta
@@ -126,7 +134,7 @@ OK   ubicar mesa nueva en el plano
 OK   la mesa A3 aparece en el croquis
 OK   eliminar mesa A3
 OK   mapa muestra link de reservas con QR
-OK   el link usa la IP de la red, no localhost: http://192.0.2.2:8085/qollana/ambiente
+OK   el link usa la IP de la red, no localhost: http://IP-de-la-PC:8085/qollana/ambiente
 OK   registro de venta permite elegir la mesa en el croquis
 OK   página pública /ambiente sin iniciar sesión
 OK   sin errores en ambiente
@@ -141,10 +149,26 @@ OK   agregar productos
 OK   mesa pasa a ocupada
 OK   enviar a cocina/barra
 OK   aplicar promoción 10%
-OK   comandas muestran lo enviado
+OK   admin ve las comandas en solo lectura
 OK   cocina solo ve cocina
+OK   cocina solo tiene preparar y listo
+OK   cocina tiene 2 productos y bar 1 para preparar
+OK   el admin no puede preparar
+OK   cocina marca pedido listo
+OK   cada cambio sube la versión (actualización en tiempo real)
+OK   cocina no puede marcar entregado
+OK   el admin no puede marcar entregado
+OK   el mozo ve 3 productos listos para entregar
 OK   productos avanzan hasta entregado
-OK   Pagos lista la cuenta de la mesa 7
+OK   no se salta ni repite pasos
+OK   cocina recibe aviso de pedido nuevo
+OK   el mozo recibe el aviso de pedido listo
+OK   el aviso de listo es solo para el mozo
+OK   el aviso desaparece al entregar
+OK   admin ve las cuentas por cobrar pero no cobra
+OK   el admin no puede cobrar
+OK   Pagos lista la cuenta de la mesa 7 al cajero
+OK   la cajera ve la mesa ocupada y puede cobrarla, sin tomar pedidos
 OK   pantalla de cobro
 OK   efectivo insuficiente
 OK   factura exige RUC
@@ -153,22 +177,50 @@ OK   comprobante B001-00000001 emitido
 OK   sin errores en comprobante
       total cobrado: 47.70
 OK   mesa 7 queda libre tras pagar
+OK   al cobrar la mesa 7, sus entregados salen del tablero
+OK   la cajera puede registrar reservas
 OK   no se cobra dos veces
 OK   cierre (cajero)
+OK   el admin no puede cerrar caja
+OK   admin ve en vivo los cobros de cada cajero
 OK   cierre con diferencia exige observación
-OK   cierre de caja
+OK   cierre de caja (47.70 + 36.00)
 OK   admin aprueba el cierre
 OK   reportes con datos
 OK   sin errores en reportes
 OK   exportar CSV
 OK   crear insumo
+OK   el bar solo ve el stock del bar
+OK   el bar ve solo su alerta de stock mínimo
+OK   cocina solo ve el stock de cocina
+OK   el limón de cocina es distinto del limón del bar
+OK   el bar no puede mover stock de cocina
+OK   el bar no puede editar insumos de cocina
+OK   el bar crea un insumo
+OK   el insumo creado por el bar queda en el área bar
+OK   el admin filtra el stock por área
+OK   el admin ve el stock de todas las áreas
+OK   no se repite un insumo dentro de la misma área
 OK   salida mayor al stock
 OK   ingreso de stock (8 -> 18)
 OK   crear proveedor
 OK   validación RUC
+OK   un cliente no se registra como proveedor
 OK   registrar compra (total 165.00)
 OK   la compra sumó stock (4 -> 14)
 OK   compra sin líneas
+OK   la cajera entra a Reservas
+OK   Registro de venta no se puede dar al cajero
+OK   cocina no entra a Cierre de caja
+OK   la cajera no toma pedidos
+OK   la cajera ve el mapa de mesas y el link de reservas
+OK   cocina no cambia el estado de las mesas
+OK   el almacén no entra a la carta de productos
+OK   el almacén no ve la carta en su menú
+OK   Perfiles tiene el link para el personal y envío de acceso por WhatsApp
+OK   página pública con fondo negro, colores lila y verde
+OK   el croquis dibuja la puerta doble del ingreso
+OK   el mapa se actualiza en tiempo real
 OK   marcar ingreso
 OK   no marca dos veces
 OK   marcar salida

@@ -40,6 +40,19 @@ Si ya tenías la base de la versión anterior **no hace falta borrarla**: al arr
 | rmeza | 123456 | Almacén |
 
 Cada usuario solo ve los módulos que el administrador le habilitó en **Perfiles**.
+Desde la versión 3.2 algunas acciones dependen del **rol** (aunque se marque el módulo):
+
+| Acción | Quién puede |
+|---|---|
+| Tomar pedidos de mesa (Venta) | Solo mozo |
+| Reservas | Administrador, mozo y cajero |
+| Cobrar cuentas | Solo el cajero |
+| Cerrar caja | Solo el cajero (el administrador lo ve en vivo y aprueba u observa) |
+| Empezar a preparar / Pedido listo | Cocina y bar |
+| Marcar entregado / Pedido incorrecto | Solo el mozo |
+| Ver comandas y cobros | Administrador (solo lectura) |
+| Stock | Cocina y bar solo su área; administrador y almacén todas las áreas |
+| Productos y carta | Solo el administrador |
 
 ## 5. Casos de uso y dónde están
 | CUS | Caso de uso | Módulo en la app |
@@ -50,15 +63,15 @@ Cada usuario solo ve los módulos que el administrador le habilitó en **Perfile
 | 04 | Registro de reservas | Reservas + página pública `/ambiente` (croquis y WhatsApp) |
 | 05 | Registro de clientes | Clientes |
 | 06 | Registro de pedidos | Registro de venta |
-| 07 | Entrega de pedidos | Comandas (Listo → Entregado, devolver si llegó mal) |
+| 07 | Entrega de pedidos | Comandas (el mozo recibe el aviso de «listo» y marca Entregado; devuelve si llegó mal) |
 | 08 | Envío de pedidos | Registro de venta (botón «Enviar a cocina / barra») |
 | 09 | Preparación de alimentos | Comandas (Cocina) |
 | 10 | Preparación de bebidas | Comandas (Bar) |
 | 11 | Generación de comprobantes | Pagos y comprobantes (boleta, factura, nota de venta, IGV 18 %) |
 | 12 | Registro de pagos | Pagos y comprobantes (efectivo, tarjeta, Yape/Plin, vuelto, rechazo) |
-| 13 | Cierre de ventas | Cierre de caja (el cajero cierra, el administrador aprueba) |
+| 13 | Cierre de ventas | Cierre de caja (el cajero cierra; el administrador ve en vivo y aprueba) |
 | 14 | Registro de productos | Productos y carta (+ categorías) |
-| 15 | Control de stock | Gestión de stock (alerta de stock mínimo, ingresos/salidas, historial) |
+| 15 | Control de stock | Gestión de stock por área: cocina, bar y general (alerta de stock mínimo, ingresos/salidas, historial) |
 | 16 | Registro de proveedores | Proveedores |
 | 17 | Registro de compras | Compras (suma stock automáticamente) |
 | 18 | Registro de trabajadores | Perfiles |
@@ -77,18 +90,40 @@ src/main/java/qollana/
   util/         Conexión JDBC, seguridad (PBKDF2), arranque que crea la base
 src/main/webapp/
   WEB-INF/vistas/   Vista: páginas JSP de cada módulo (no se pueden abrir directo)
-  WEB-INF/jspf/     Cabecera y pie comunes
+  WEB-INF/jspf/     Cabecera, pie y recuadro de links (link.jspf)
   css/ js/          Diseño responsivo (celular, tablet, PC)
 database/qollana_db.sql   Script de la base (también para phpMyAdmin / Workbench)
-tests/prueba_http.py      Prueba automática de todo el flujo (179 verificaciones)
+tests/prueba_http.py      Prueba automática de todo el flujo (231 verificaciones)
+tests/resultado_prueba.txt  Resultado de la última ejecución de la prueba
+docs/javadoc/index.html   Documentación del código (Javadoc) — ábrela en el navegador
+CHANGELOG.md              Historial de versiones (v1.0, v2.0, v3.0, v3.1, v3.2)
 ```
 
 ## 7. Usarla desde el celular
 Con la PC y el celular en la misma red Wi-Fi: `http://IP-DE-LA-PC:8080/qollana/` (la IP se ve con `ipconfig`). Si no carga, crea en el Firewall de Windows una regla de entrada para el puerto 8080.
+No hace falta buscar la IP: en **Perfiles** está el **Link para el personal** (con QR y botón de WhatsApp) y un botón **Enviar acceso** por cada trabajador; en **Reservas** y **Mapa de salón** está el link para clientes.
+
+**Tiempo real:** las pantallas de comandas, mapa, venta, pagos, cierre, reservas e inicio se actualizan solas cada 3 segundos cuando alguien guarda un cambio. Al mozo le llega un aviso con sonido y vibración cuando su pedido está listo (el sonido funciona después del primer toque en la pantalla).
 
 ## 8. Flujo típico para mostrar
 1. Entra como **jramirez** (mozo) → Venta → mesa 7 → agrega productos → «Enviar a cocina / barra».
-2. Entra como **ecorimanya** (cocina) → Comandas → Empezar a preparar → Marcar listo.
-3. Vuelve como mozo → Comandas → Marcar entregado.
+2. Entra como **ecorimanya** (cocina) → Comandas → Empezar a preparar → Pedido listo.
+3. Al mozo le llega el aviso «¡Pedido listo para servir!» → Comandas → Marcar entregado.
 4. Entra como **mquispe** (cajero) → Pagos → Cobrar → genera la boleta → Cierre de caja.
 5. Entra como **admin** → Reportería, Stock, Perfiles, Respaldo.
+
+## 9. Documentación del código
+- **Todas** las clases, campos, constructores y métodos Java tienen comentarios Javadoc (qué hace, parámetros,
+  valor de retorno y excepciones), con autores y versión. `javadoc -Xdoclint:all` termina sin advertencias.
+- Cada vista JSP, etiqueta, `app.js`, `app.css`, `web.xml`, `pom.xml` y el script SQL tienen un comentario de
+  cabecera que explica su propósito y qué controlador la usa.
+- La documentación HTML ya generada está en **`docs/javadoc/index.html`**.
+- Para volver a generarla: en NetBeans, clic derecho al proyecto → **Generate Javadoc**, o en consola
+  `mvn javadoc:javadoc` (queda en `target/site/apidocs`).
+
+## 10. Versiones y construcción
+- El historial de cambios por versión está en **`CHANGELOG.md`** (gestión de versiones).
+- La construcción del sistema la hace **Maven** (`pom.xml`): compila con Java 17 y genera `target/qollana.war`,
+  que es lo que se despliega en Tomcat 9.
+- Antes de entregar una versión: **Clean and Build**, ejecutar la app con una base nueva y correr la prueba automática:
+  `python tests/prueba_http.py http://localhost:8080/qollana` → debe terminar con `FALLOS: 0`.

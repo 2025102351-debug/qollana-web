@@ -16,11 +16,30 @@ import qollana.dao.ProveedorDAO;
 import qollana.model.Compra;
 import qollana.util.AppException;
 
-/** CUS-17 Registro de compras: al registrar, el stock de cada insumo aumenta. */
+/**
+ * CUS-17 Registro de compras: al registrar, el stock de cada insumo aumenta.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/compras")
 public class ComprasServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public ComprasServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final CompraDAO dao = new CompraDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -38,10 +57,22 @@ public class ComprasServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Muestra el formulario de compra con proveedores, insumos y las líneas ya escritas.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @param fecha fecha
+     * @param proveedor proveedor
+     * @param incidencia incidencia
+     * @param lineas líneas de la compra
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     private void formulario(HttpServletRequest req, HttpServletResponse res, String fecha, int proveedor, String incidencia,
                             List<Map<String, String>> lineas) throws ServletException, IOException {
         req.setAttribute("proveedores", new ProveedorDAO().listar("", true));
-        req.setAttribute("insumos", new InsumoDAO().listar("", false));
+        req.setAttribute("insumos", new InsumoDAO().listar("", false, ""));
         req.setAttribute("fecha", fecha);
         req.setAttribute("proveedorSel", proveedor);
         req.setAttribute("incidencia", incidencia);
@@ -49,6 +80,15 @@ public class ComprasServlet extends BaseServlet {
         ver(req, res, "compras/form");
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         if (accion(req).equals("incidencia")) {

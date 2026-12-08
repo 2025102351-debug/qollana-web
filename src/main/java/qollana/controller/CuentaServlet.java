@@ -9,14 +9,42 @@ import qollana.dao.UsuarioDAO;
 import qollana.util.AppException;
 import qollana.util.Seguridad;
 
-/** Cada usuario puede cambiar su propia contraseña. */
+/**
+ * Cada usuario puede cambiar su propia contraseña.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/cuenta")
 public class CuentaServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public CuentaServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final UsuarioDAO dao = new UsuarioDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException { ver(req, res, "cuenta"); }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String actual = req.getParameter("actual") == null ? "" : req.getParameter("actual");

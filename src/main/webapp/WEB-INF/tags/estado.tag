@@ -1,3 +1,9 @@
+<%--
+  Vista: tags/estado.tag
+  Controlador: vistas
+  Etiqueta <q:estado valor="..."/>: muestra un estado (libre, ocupada, pagado, etc.) como chip de color.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <%@ tag body-content="empty" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>

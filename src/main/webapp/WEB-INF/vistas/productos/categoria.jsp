@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/productos/categoria.jsp
+  Controlador: ProductosServlet
+  CUS-14: formulario de categoría (nombre y destino: cocina o bar).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Categoría"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${c.id == 0 ? 'Nueva categoría' : 'Editar categoría'}</h1>

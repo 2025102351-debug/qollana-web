@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/reportes/panel.jsp
+  Controlador: ReportesServlet
+  CUS-02: reportería por rango de fechas (resumen, ventas por día, método de pago, top productos, mozos) y descarga CSV.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Reportería"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Reportería</h1><a class="btn" href="${ctx}/reportes?desde=${desde}&hasta=${hasta}&exportar=csv">Descargar CSV</a></div>

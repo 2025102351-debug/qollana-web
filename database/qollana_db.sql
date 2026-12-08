@@ -225,11 +225,13 @@ CREATE TABLE cierres_caja (
 -- ---------------------------------------------------------------------
 CREATE TABLE insumos (
   id            INT AUTO_INCREMENT PRIMARY KEY,
-  nombre        VARCHAR(80) NOT NULL UNIQUE,
+  nombre        VARCHAR(80) NOT NULL,
   categoria     VARCHAR(40) NOT NULL,
+  area          ENUM('cocina','bar','general') NOT NULL DEFAULT 'cocina',   -- cada área tiene su propio stock (v3.2)
   unidad        VARCHAR(20) NOT NULL,
   stock_actual  DECIMAL(10,2) NOT NULL DEFAULT 0,
-  stock_minimo  DECIMAL(10,2) NOT NULL DEFAULT 0
+  stock_minimo  DECIMAL(10,2) NOT NULL DEFAULT 0,
+  UNIQUE KEY uk_insumo_area (nombre, area)
 ) ENGINE=InnoDB;
 
 CREATE TABLE movimientos_stock (
@@ -299,15 +301,15 @@ INSERT INTO usuarios (nombres, usuario, clave, dni, rol_id) VALUES
 
 -- Módulos que ve cada usuario (el administrador entra a todos)
 INSERT INTO usuario_modulo (usuario_id, modulo_id)
- SELECT u.id, m.id FROM usuarios u CROSS JOIN modulos m WHERE u.usuario='admin';
+ SELECT u.id, m.id FROM usuarios u CROSS JOIN modulos m WHERE u.usuario='admin' AND m.clave<>'VENTA';
 INSERT INTO usuario_modulo (usuario_id, modulo_id)
- SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('VENTA','PAGOS','CIERRE','CLIENTES','ASISTENCIA') WHERE u.usuario='mquispe';
+ SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('PAGOS','MAPA','RESERVAS','CIERRE','CLIENTES','ASISTENCIA') WHERE u.usuario='mquispe';
 INSERT INTO usuario_modulo (usuario_id, modulo_id)
  SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('VENTA','MAPA','COMANDAS','RESERVAS','CLIENTES','ASISTENCIA') WHERE u.usuario='jramirez';
 INSERT INTO usuario_modulo (usuario_id, modulo_id)
  SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('COMANDAS','STOCK','ASISTENCIA') WHERE u.usuario IN ('ecorimanya','lhuaman');
 INSERT INTO usuario_modulo (usuario_id, modulo_id)
- SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('PRODUCTOS','STOCK','PROVEEDORES','COMPRAS','ASISTENCIA') WHERE u.usuario='rmeza';
+ SELECT u.id, m.id FROM usuarios u JOIN modulos m ON m.clave IN ('STOCK','PROVEEDORES','COMPRAS','ASISTENCIA') WHERE u.usuario='rmeza';
 
 INSERT INTO categorias (nombre, destino) VALUES ('Entradas','cocina'),('Fondos','cocina'),('Bebidas','bar');
 
@@ -333,14 +335,20 @@ INSERT INTO mesas (numero, zona, capacidad, etiqueta, pos_x, pos_y, ancho, alto)
  (13,'Barra',1,'B1',248,206,30,30),(14,'Barra',1,'B2',294,206,30,30),(15,'Barra',1,'B3',341,206,30,30),
  (16,'Balcón',2,'A1',53,685,56,34),(17,'Balcón',2,'A2',248,683,58,34);
 
-INSERT INTO insumos (nombre, categoria, unidad, stock_actual, stock_minimo) VALUES
- ('Lomo de res','Carnes','kg',8,15),
- ('Papa amarilla','Verduras','kg',22,20),
- ('Pescado (trucha)','Pescados','kg',4,12),
- ('Ají amarillo','Condimentos','kg',3,8),
- ('Choclo','Verduras','kg',18,10),
- ('Leche evaporada','Lácteos','tarros',30,12),
- ('Pisco quebranta','Bebidas','botellas',9,6);
+INSERT INTO insumos (nombre, categoria, area, unidad, stock_actual, stock_minimo) VALUES
+ ('Lomo de res','Carnes','cocina','kg',8,15),
+ ('Papa amarilla','Verduras','cocina','kg',22,20),
+ ('Pescado (trucha)','Pescados','cocina','kg',4,12),
+ ('Ají amarillo','Condimentos','cocina','kg',3,8),
+ ('Choclo','Verduras','cocina','kg',18,10),
+ ('Leche evaporada','Lácteos','cocina','tarros',30,12),
+ ('Pisco quebranta','Licores','bar','botellas',9,6),
+ ('Ron blanco','Licores','bar','botellas',7,4),
+ ('Hierbabuena','Hierbas','bar','atados',2,5),
+ ('Naranja','Frutas','bar','kg',6,3),
+ ('Limón','Frutas','bar','kg',4,2),
+ ('Limón','Frutas','cocina','kg',5,3),
+ ('Servilletas','Descartables','general','paquetes',20,10);
 
 INSERT INTO clientes (documento, nombre, telefono) VALUES
  ('45678912','Carlos Gutiérrez','987654321'),

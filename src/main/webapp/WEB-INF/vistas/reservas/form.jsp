@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/reservas/form.jsp
+  Controlador: ReservasServlet
+  CUS-04: formulario de nueva reserva o edición (cliente, mesa, fecha, hora y personas).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Reserva"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${r.id == 0 ? 'Nueva reserva' : 'Editar reserva'}</h1>

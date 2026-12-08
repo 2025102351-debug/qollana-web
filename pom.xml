@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Construcción del sistema (Maven): compila el código Java 17, empaqueta la aplicación web
+  en qollana.war y genera la documentación del código con  mvn javadoc:javadoc
+  (queda en target/site/apidocs). En NetBeans: Clean and Build.
+-->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -6,9 +11,10 @@
 
   <groupId>pe.qollana</groupId>
   <artifactId>qollana-web</artifactId>
-  <version>1.0</version>
+  <version>3.2</version>
   <packaging>war</packaging>
   <name>Qollana Club - Restobar Tarma</name>
+  <description>Sistema web para la gestión operativa del Restobar Qollana Club (Tarma). Curso Procesos de Software, UCSS.</description>
 
   <properties>
     <maven.compiler.release>17</maven.compiler.release>
@@ -56,6 +62,22 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>
+      </plugin>
+      <!-- Documentación del código: mvn javadoc:javadoc -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <version>3.6.3</version>
+        <configuration>
+          <encoding>UTF-8</encoding>
+          <docencoding>UTF-8</docencoding>
+          <charset>UTF-8</charset>
+          <show>private</show>
+          <author>true</author>
+          <version>true</version>
+          <doctitle>Sistema web Qollana Club - Documentación del código (v3.2)</doctitle>
+          <windowtitle>Qollana Club - Documentación del código</windowtitle>
+        </configuration>
       </plugin>
     </plugins>
   </build>

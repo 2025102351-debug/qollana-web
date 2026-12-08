@@ -1,4 +1,10 @@
-<c:set var="titulo" value="Inicio"/>
+<%--
+  Vista: vistas/inicio.jsp
+  Controlador: InicioServlet
+  Pantalla de inicio: saludo, indicadores del día y accesos a los módulos habilitados. Se actualiza en vivo.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
+<c:set var="vivo" value="1"/><c:set var="titulo" value="Inicio"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Hola, ${fn:escapeXml(usuario.primerNombre)}</h1>
 <p class="sub">Estos son los módulos que tienes habilitados.</p>

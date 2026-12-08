@@ -1,5 +1,11 @@
+<%--
+  Vista: jspf/pie.jspf
+  Controlador: todas las vistas
+  Pie común: cierra el contenido y carga js/app.js.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <%@ page pageEncoding="UTF-8" %>
 </main>
-<script src="${ctx}/js/app.js?v=3"></script>
+<script src="${ctx}/js/app.js?v=4"></script>
 </body>
 </html>

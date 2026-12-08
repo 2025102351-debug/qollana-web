@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/proveedores/form.jsp
+  Controlador: ProveedoresServlet
+  CUS-16: formulario de proveedor (RUC, razón social, teléfono, dirección, activo).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Proveedor"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${p.id == 0 ? 'Nuevo proveedor' : 'Editar proveedor'}</h1>

@@ -9,19 +9,41 @@ import qollana.dao.CatalogoDAO;
 import qollana.dao.ClienteDAO;
 import qollana.dao.MesaDAO;
 import qollana.dao.PedidoDAO;
+import qollana.dao.ReservaDAO;
 import qollana.dao.ProductoDAO;
 import qollana.dao.PromocionDAO;
 import qollana.model.Mesa;
 import qollana.model.Pedido;
+import qollana.model.Reserva;
 import qollana.util.AppException;
 import qollana.util.Jdbc;
 
-/** CUS-06 Registro de pedidos y CUS-08 Envío de pedidos. */
+/**
+ * CUS-06 Registro de pedidos y CUS-08 Envío de pedidos.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/venta")
 public class VentaServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public VentaServlet() {}
+
+    /** Acceso a los pedidos. */
     private final PedidoDAO pedidos = new PedidoDAO();
+    /** Acceso a las mesas. */
     private final MesaDAO mesas = new MesaDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         int mesaId = i(req, "mesa");
@@ -37,6 +59,7 @@ public class VentaServlet extends BaseServlet {
         Pedido p = pedidos.abiertoDeMesa(mesaId);
         req.setAttribute("m", m);
         req.setAttribute("pedido", p);
+        if (p == null && m.getEstado().equals("reservada")) req.setAttribute("reservaHoy", new ReservaDAO().deHoyDeMesa(mesaId));
         if (p != null) req.setAttribute("detalles", pedidos.detalles(p.getId()));
         req.setAttribute("categorias", new CatalogoDAO().categorias());
         req.setAttribute("productos", new ProductoDAO().carta());
@@ -47,6 +70,15 @@ public class VentaServlet extends BaseServlet {
         ver(req, res, "venta/pedido");
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         int mesaId = i(req, "mesa");
@@ -62,13 +94,22 @@ public class VentaServlet extends BaseServlet {
                             Mesa m = mesas.porId(mesaId);
                             if (m == null) throw new AppException("Esa mesa no existe.");
                             if (m.getEstado().equals("reservada"))
-                                throw new AppException("La mesa está reservada. Si el cliente llegó, usa «Atender» en Reservas; si no, libérala desde el Mapa de salón.");
+                                throw new AppException("La mesa está reservada. Si el cliente de la reserva llegó (antes o después de su hora), pulsa «El cliente llegó»; si es otra persona, libera la mesa en el Mapa de salón.");
                             int cli = i(req, "cliente");
                             pedidoId = pedidos.abrir(mesaId, usuario(req).getId(), cli == 0 ? null : cli);
                         } else pedidoId = p.getId();
                         pedidos.agregar(pedidoId, i(req, "productoId"), cantidad, s(req, "nota"));
                         return null;
                     });
+                    break;
+                }
+                case "llego": {     // CUS-04: el cliente de la reserva llegó, a cualquier hora del día
+                    ReservaDAO reservas = new ReservaDAO();
+                    Reserva r = reservas.deHoyDeMesa(mesaId);
+                    if (r == null) throw new AppException("Esta mesa no tiene una reserva vigente para hoy.");
+                    reservas.cambiarEstado(r.getId(), "atendida");
+                    aviso(req, "ok", "Reserva de " + r.getClienteNombre() + " atendida. Ya puedes tomar su pedido.");
+                    destino += "&cliente=" + r.getClienteId();
                     break;
                 }
                 case "delta": pedidos.cambiarCantidad(i(req, "detalle"), i(req, "delta")); break;

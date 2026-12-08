@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/productos/form.jsp
+  Controlador: ProductosServlet
+  CUS-14: formulario de producto (nombre, categoría, precio, disponible y activo).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="${p.id == 0 ? 'Nuevo producto' : 'Editar producto'}"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${titulo}</h1>

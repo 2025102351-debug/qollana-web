@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/asistencia/panel.jsp
+  Controlador: AsistenciaServlet
+  CUS-19: botones para marcar ingreso y salida, y tabla de asistencia del personal.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Asistencia"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Asistencia</h1>

@@ -11,20 +11,47 @@ import java.util.ArrayList;
 import java.util.List;
 import qollana.util.Jdbc;
 
-/** CUS-20 Almacenamiento de información: genera un respaldo completo en formato .sql. */
+/**
+ * CUS-20 Almacenamiento de información: genera un respaldo completo en formato .sql.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 public class RespaldoDAO {
+    /** Crea el acceso a datos. */
+    public RespaldoDAO() {}
+
+    /**
+     * Nombres de las tablas de la base de datos.
+     *
+     * @return la lista de tablas
+     */
     public List<String> tablas() {
         List<String> t = new ArrayList<>();
         for (var f : Jdbc.filas("SHOW TABLES")) t.add(String.valueOf(f.values().iterator().next()));
         return t;
     }
 
+    /**
+     * Cantidad total de registros de todas las tablas.
+     *
+     * @return la cantidad de registros
+     */
     public long totalRegistros() {
         long n = 0;
         for (String t : tablas()) n += Jdbc.cuenta("SELECT COUNT(*) FROM `" + t + "`");
         return n;
     }
 
+    /**
+     * Escribe el respaldo completo de la base (estructura y datos) en formato SQL.
+     *
+     * @param w ancho
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     * @throws SQLException si falla la base de datos
+     */
     public void volcar(Writer w) throws IOException, SQLException {
         try (Connection cx = Jdbc.abrir(true); Statement st = cx.createStatement()) {
             w.write("-- Respaldo de qollana_db generado por la app\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");

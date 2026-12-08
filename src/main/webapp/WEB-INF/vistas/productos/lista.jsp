@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/productos/lista.jsp
+  Controlador: ProductosServlet
+  CUS-14: carta de productos con filtros por categoría, búsqueda y acciones (editar, agotar, eliminar).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Productos y carta"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Productos y carta</h1>

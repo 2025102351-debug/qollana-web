@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/cuenta.jsp
+  Controlador: CuentaServlet
+  Formulario para que el usuario cambie su contraseña.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Mi contraseña"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Cambiar mi contraseña</h1>

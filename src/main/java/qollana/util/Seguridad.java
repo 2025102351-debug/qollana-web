@@ -6,12 +6,30 @@ import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
-/** Contraseñas con PBKDF2 (viene con Java, no necesita librerías) y token CSRF. */
+/**
+ * Contraseñas con PBKDF2 (viene con Java, no necesita librerías) y token CSRF.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 public final class Seguridad {
+    /** Iteraciones de PBKDF2 (120 000). */
     private static final int ITER = 120_000;
+    /** Generador seguro de números aleatorios para sales y tokens. */
     private static final SecureRandom RND = new SecureRandom();
+    /**
+     * Crea el objeto.
+     */
     private Seguridad() {}
 
+    /**
+     * Calcula el hash PBKDF2 de una contraseña con una sal aleatoria nueva.
+     *
+     * @param clave clave
+     * @return el texto iteraciones:sal:hash en Base64
+     */
     public static String hash(String clave) {
         byte[] sal = new byte[16];
         RND.nextBytes(sal);
@@ -19,6 +37,13 @@ public final class Seguridad {
                 + Base64.getEncoder().encodeToString(derivar(clave, sal, ITER));
     }
 
+    /**
+     * Compara una contraseña con su hash guardado, en tiempo constante.
+     *
+     * @param clave clave
+     * @param guardado hash guardado
+     * @return true si la contraseña es correcta
+     */
     public static boolean verificar(String clave, String guardado) {
         try {
             String[] p = guardado.split("\\$");
@@ -31,6 +56,14 @@ public final class Seguridad {
         }
     }
 
+    /**
+     * Deriva la clave con PBKDF2-HMAC-SHA256.
+     *
+     * @param clave clave
+     * @param sal sal
+     * @param iter iteraciones
+     * @return los bytes derivados
+     */
     private static byte[] derivar(String clave, byte[] sal, int iter) {
         try {
             return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
@@ -40,6 +73,11 @@ public final class Seguridad {
         }
     }
 
+    /**
+     * Genera un token CSRF aleatorio de 24 bytes.
+     *
+     * @return el token en Base64
+     */
     public static String tokenNuevo() {
         byte[] b = new byte[24];
         RND.nextBytes(b);

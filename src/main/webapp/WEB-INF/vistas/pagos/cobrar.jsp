@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/pagos/cobrar.jsp
+  Controlador: PagosServlet
+  CUS-12: cobro de un pedido (solo cajero): método de pago, monto recibido y vuelto, tipo de comprobante y documento.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Cobrar mesa ${pedido.mesaNumero}"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Mesa ${pedido.mesaNumero} · <q:soles valor="${pedido.total}"/></h1><a class="btn" href="${ctx}/pagos">Volver a pagos</a></div>

@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/promociones/form.jsp
+  Controlador: PromocionesServlet
+  CUS-03: formulario de promoción (título, descripción, descuento y vigencia).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Promoción"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${p.id == 0 ? 'Nueva promoción' : 'Editar promoción'}</h1>

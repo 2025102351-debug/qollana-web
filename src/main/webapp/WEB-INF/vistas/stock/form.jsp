@@ -1,9 +1,19 @@
+<%--
+  Vista: vistas/stock/form.jsp
+  Controlador: StockServlet
+  CUS-15: formulario de insumo (nombre, categoría, unidad, stock actual y mínimo).
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Insumo"/><c:set var="ancho" value="angosto"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>${x.id == 0 ? 'Nuevo insumo' : 'Editar insumo'}</h1>
 <form method="post" action="${ctx}/stock" class="form" novalidate>
   <q:csrf/><input type="hidden" name="accion" value="guardar"><input type="hidden" name="id" value="${x.id}">
   <label>Nombre<input name="nombre" value="${fn:escapeXml(x.nombre)}" required></label>
+  <c:choose><c:when test="${not empty areaFija}"><p class="suave">Área: <strong>${areaFija == 'bar' ? 'Bar' : 'Cocina'}</strong> (solo puedes registrar insumos de tu área).</p></c:when>
+  <c:otherwise><label>Área (dueña de este stock)<select name="area">
+    <c:forEach items="${areas}" var="ar"><option value="${ar}" ${x.area == ar ? 'selected' : ''}>${ar == 'bar' ? 'Bar' : ar == 'general' ? 'General (descartables, limpieza)' : 'Cocina'}</option></c:forEach></select>
+    <span class="ayuda">Si un insumo se usa en cocina y en bar (por ejemplo, limón), registra uno por área: cada uno lleva su propio stock.</span></label></c:otherwise></c:choose>
   <div class="dos"><label>Categoría<input name="categoria" value="${fn:escapeXml(x.categoria)}" placeholder="Carnes, Verduras, Bebidas..." required></label>
   <label>Unidad<input name="unidad" value="${fn:escapeXml(x.unidad)}" placeholder="kg, litros, unidades..." required></label></div>
   <div class="dos">

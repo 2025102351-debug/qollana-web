@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/proveedores/lista.jsp
+  Controlador: ProveedoresServlet
+  CUS-16: lista de proveedores con buscador.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Proveedores"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Proveedores</h1><a class="btn btn-fuerte" href="${ctx}/proveedores?accion=nuevo">Nuevo proveedor</a></div>

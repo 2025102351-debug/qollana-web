@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/compras/detalle.jsp
+  Controlador: ComprasServlet
+  CUS-17: detalle de una compra con sus líneas e incidencia.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Compra #${c.id}"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Compra #${c.id}</h1><a class="btn" href="${ctx}/compras">Volver a compras</a></div>

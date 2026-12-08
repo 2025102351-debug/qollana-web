@@ -12,12 +12,32 @@ import qollana.model.Categoria;
 import qollana.model.Producto;
 import qollana.util.AppException;
 
-/** CUS-14 Registro de productos: carta y categorías. */
+/**
+ * CUS-14 Registro de productos: carta y categorías.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/productos")
 public class ProductosServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public ProductosServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final ProductoDAO dao = new ProductoDAO();
+    /** Roles, módulos y categorías. */
     private final CatalogoDAO catalogo = new CatalogoDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -46,6 +66,16 @@ public class ProductosServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Muestra el formulario de producto con la lista de categorías.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @param p objeto a guardar
+     * @param precioTexto precio texto
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     private void formulario(HttpServletRequest req, HttpServletResponse res, Producto p, String precioTexto) throws ServletException, IOException {
         req.setAttribute("p", p);
         req.setAttribute("precioTexto", precioTexto);
@@ -53,6 +83,15 @@ public class ProductosServlet extends BaseServlet {
         ver(req, res, "productos/form");
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -92,6 +131,14 @@ public class ProductosServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Lee el formulario de producto, lo valida y lo guarda.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     private void guardar(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         Producto p = new Producto();
         p.setId(i(req, "id"));

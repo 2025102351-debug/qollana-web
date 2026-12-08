@@ -8,14 +8,35 @@ import qollana.model.Pedido;
 import qollana.util.AppException;
 import qollana.util.Jdbc;
 
-/** CUS-12 Registro de pagos y CUS-11 Generación de comprobantes. */
+/**
+ * CUS-12 Registro de pagos y CUS-11 Generación de comprobantes.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 public class PagoDAO {
+    /** Crea el acceso a datos. */
+    public PagoDAO() {}
+
+    /** Tasa del IGV (18 %). */
     private static final BigDecimal IGV = new BigDecimal("1.18");
+    /** Monto desde el cual la boleta exige DNI (S/ 700). */
     private static final BigDecimal TOPE_BOLETA_SIN_DNI = new BigDecimal("700");
 
     /**
      * Cobra el pedido y emite el comprobante (todo o nada). Devuelve el id del comprobante.
      * Los precios de la carta ya incluyen IGV: subtotal = total / 1.18.
+     *
+     * @param pedidoId id del pedido
+     * @param metodo método de pago: efectivo, tarjeta o yape_plin
+     * @param recibido monto recibido en efectivo
+     * @param tipo tipo
+     * @param documento DNI o RUC del cliente
+     * @param cliente nombre o razón social del cliente
+     * @param cajeroId id del cajero
+     * @return el id del comprobante emitido
      */
     public int cobrar(int pedidoId, String metodo, BigDecimal recibido, String tipo, String documento, String cliente, int cajeroId) {
         if (!List.of("efectivo", "tarjeta", "yape_plin").contains(metodo)) throw new AppException("Elige el método de pago.");
@@ -52,7 +73,13 @@ public class PagoDAO {
         });
     }
 
-    /** Pago rechazado (por ejemplo la tarjeta): queda registrado y el pedido sigue abierto. */
+    /**
+     * Pago rechazado (por ejemplo la tarjeta): queda registrado y el pedido sigue abierto.
+     *
+     * @param pedidoId id del pedido
+     * @param metodo método de pago: efectivo, tarjeta o yape_plin
+     * @param cajeroId id del cajero
+     */
     public void registrarRechazo(int pedidoId, String metodo, int cajeroId) {
         Pedido p = new PedidoDAO().porId(pedidoId);
         if (p == null || !p.getEstado().equals("abierto")) throw new AppException("Ese pedido ya no está abierto.");
@@ -60,14 +87,27 @@ public class PagoDAO {
                 pedidoId, metodo, p.getTotal(), cajeroId);
     }
 
+    /**
+     * Busca un comprobante por su id.
+     *
+     * @param id id del registro
+     * @return el comprobante, o null si no existe
+     */
     public Comprobante comprobante(int id) {
         return Jdbc.uno(Comprobante.class, COMP + "WHERE c.id=?", id);
     }
 
+    /** Consulta base de comprobantes. */
     private static final String COMP =
         "SELECT c.id,c.pedido_id,c.tipo,c.serie,c.numero,c.documento,c.cliente,c.subtotal,c.igv,c.total,c.emitido_en,COALESCE(m.etiqueta,m.numero) AS mesa_numero "
         + "FROM comprobantes c JOIN pedidos p ON p.id=c.pedido_id JOIN mesas m ON m.id=p.mesa_id ";
 
+    /**
+     * Comprobantes emitidos que coinciden con la búsqueda, del más reciente al más antiguo.
+     *
+     * @param buscar texto a buscar (nombre, documento o número)
+     * @return la lista de comprobantes
+     */
     public List<Comprobante> recientes(String buscar) {
         String like = "%" + buscar + "%";
         return Jdbc.lista(Comprobante.class, COMP + "WHERE c.cliente LIKE ? OR c.documento LIKE ? OR CONCAT(c.serie,'-',LPAD(c.numero,8,'0')) LIKE ? "

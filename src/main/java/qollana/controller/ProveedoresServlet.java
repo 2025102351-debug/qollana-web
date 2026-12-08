@@ -9,11 +9,30 @@ import qollana.dao.ProveedorDAO;
 import qollana.model.Proveedor;
 import qollana.util.AppException;
 
-/** CUS-16 Registro de proveedores. */
+/**
+ * CUS-16 Registro de proveedores.
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
+ */
 @WebServlet("/proveedores")
 public class ProveedoresServlet extends BaseServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public ProveedoresServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final ProveedorDAO dao = new ProveedorDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         String a = accion(req);
@@ -30,12 +49,26 @@ public class ProveedoresServlet extends BaseServlet {
         }
     }
 
+    /**
+     * Crea un proveedor vacío y activo para el formulario de nuevo proveedor.
+     *
+     * @return el proveedor vacío
+     */
     private Proveedor vacio() {
         Proveedor p = new Proveedor();
         p.setRuc(""); p.setRazonSocial(""); p.setTelefono(""); p.setDireccion(""); p.setActivo(true);
         return p;
     }
 
+    /**
+     * Procesa los formularios del módulo (guardar, cambiar o eliminar según «accion») y redirige con un
+     * aviso.
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         if (accion(req).equals("eliminar")) {

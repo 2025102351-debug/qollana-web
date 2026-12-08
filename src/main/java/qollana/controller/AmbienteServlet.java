@@ -18,11 +18,28 @@ import qollana.util.Plano;
  * Página pública (sin iniciar sesión) para clientes: muestra el croquis del local,
  * las mesas disponibles en la fecha elegida y un botón para reservar por WhatsApp.
  * Es el enlace que el personal envía a quien quiere reservar (apoya al CUS-04).
+ *
+ * @author José Ricardo Mandujano Calderón
+ * @author Joel Hugo León Huaman
+ * @author Alejandra Cortez Sandoval
+ * @version 3.2
  */
 @WebServlet("/ambiente")
 public class AmbienteServlet extends HttpServlet {
+    /** Crea el controlador; lo instancia el servidor Tomcat. */
+    public AmbienteServlet() {}
+
+    /** Acceso a datos del módulo. */
     private final MesaDAO dao = new MesaDAO();
 
+    /**
+     * Muestra la pantalla del módulo: la lista, el formulario o el detalle según el parámetro «accion».
+     *
+     * @param req solicitud HTTP
+     * @param res respuesta HTTP
+     * @throws ServletException si falla la vista
+     * @throws IOException si falla la lectura o escritura de la respuesta
+     */
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse res) throws ServletException, IOException {
         LocalDate hoy = LocalDate.now();

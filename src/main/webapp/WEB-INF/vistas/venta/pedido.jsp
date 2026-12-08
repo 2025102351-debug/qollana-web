@@ -1,6 +1,17 @@
-<c:set var="titulo" value="Mesa ${fn:escapeXml(m.nombre)}"/>
+<%--
+  Vista: vistas/venta/pedido.jsp
+  Controlador: VentaServlet
+  CUS-06/08: pedido de una mesa: carta, comanda, cliente, promoción, envío a cocina/bar y aviso de reserva con el botón «El cliente llegó».
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
+<c:set var="vivo" value="1"/><c:set var="titulo" value="Mesa ${fn:escapeXml(m.nombre)}"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <div class="barra"><h1>Mesa ${fn:escapeXml(m.nombre)} <small class="suave">· ${m.zona}</small></h1><a class="btn" href="${ctx}/venta">Cambiar de mesa</a></div>
+<c:if test="${not empty reservaHoy}"><div class="reserva-aviso">
+  <p><b>Mesa reservada hoy a las ${fn:substring(reservaHoy.hora,0,5)}</b> para ${fn:escapeXml(reservaHoy.clienteNombre)} (${reservaHoy.personas} personas).
+  Si el cliente ya llegó, aunque sea antes o después de su hora, atiéndelo aquí.</p>
+  <form method="post" action="${ctx}/venta"><q:csrf/><input type="hidden" name="accion" value="llego"><input type="hidden" name="mesa" value="${m.id}">
+    <button class="btn btn-valle" type="submit">El cliente llegó: tomar pedido</button></form></div></c:if>
 <div class="venta">
   <section>
     <div class="fichas">
@@ -49,7 +60,7 @@
           <span class="ayuda"><a href="${ctx}/clientes?accion=nuevo&volver=/venta%3Fmesa%3D${m.id}">Registrar cliente nuevo</a></span></label><noscript><button class="btn">Guardar cliente</button></noscript></form>
       <c:if test="${pedido.pendientes > 0}">
         <form method="post" action="${ctx}/venta"><q:csrf/><input type="hidden" name="accion" value="enviar"><input type="hidden" name="mesa" value="${m.id}"><input type="hidden" name="pedido" value="${pedido.id}"><button class="btn btn-fuerte" type="submit">Enviar a cocina / barra (${pedido.pendientes})</button></form></c:if>
-      <c:if test="${permisos.contains('PAGOS') and pedido.items > 0}"><a class="btn btn-valle" href="${ctx}/pagos?accion=cobrar&pedido=${pedido.id}">Cobrar · <q:soles valor="${pedido.total}"/></a></c:if>
+      <c:if test="${usuario.rolNombre == 'Cajero' and pedido.items > 0}"><a class="btn btn-valle" href="${ctx}/pagos?accion=cobrar&pedido=${pedido.id}">Cobrar · <q:soles valor="${pedido.total}"/></a></c:if>
       <form method="post" action="${ctx}/venta" data-confirmar="¿Anular todo el pedido de la mesa ${fn:escapeXml(m.nombre)}?"><q:csrf/><input type="hidden" name="accion" value="anular"><input type="hidden" name="mesa" value="${m.id}"><input type="hidden" name="pedido" value="${pedido.id}"><button class="btn btn-peligro" type="submit">Anular pedido</button></form>
     </c:otherwise></c:choose>
   </aside>

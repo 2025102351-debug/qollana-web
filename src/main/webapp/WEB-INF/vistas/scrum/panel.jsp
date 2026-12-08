@@ -1,3 +1,9 @@
+<%--
+  Vista: vistas/scrum/panel.jsp
+  Controlador: ScrumServlet
+  CUS-01: formulario del Daily Scrum del día y resumen del equipo.
+  Proyecto Qollana Club (UCSS, Procesos de Software) - versión 3.2
+--%>
 <c:set var="titulo" value="Daily Scrum"/>
 <%@ include file="/WEB-INF/jspf/cabecera.jspf" %>
 <h1>Daily Scrum</h1>
